@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>UNINPAHU Events</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --naranja:#F05A28;
+  --naranja-dark:#C43E10;
+  --naranja-light:#FF7A4D;
+  --negro:#1A1A1A;
+  --negro-mid:#2D2D2D;
+  --blanco:#FFFFFF;
+  --gris-50:#FFF8F5;
+  --gris-100:#F5F0ED;
+  --gris-200:#E8E0DB;
+  --gris-400:#9A8F88;
+  --gris-700:#3D3530;
+  --shadow-sm:0 2px 12px rgba(240,90,40,.10);
+  --shadow-md:0 8px 32px rgba(240,90,40,.16);
+  --shadow-lg:0 20px 60px rgba(240,90,40,.20);
+  --r:14px;--r-sm:8px;
+  --trans:all .22s cubic-bezier(.4,0,.2,1);
+}
+body{font-family:'DM Sans',sans-serif;background:var(--gris-50);color:var(--gris-700);min-height:100vh;}
+h1,h2,h3,h4,h5{font-family:'Outfit',sans-serif;}
+
+/* NAVBAR */
+.navbar{background:var(--negro);height:68px;padding:0 2.5rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;border-bottom:3px solid var(--naranja);}
+.nav-brand{display:flex;align-items:center;gap:12px;cursor:pointer;}
+.nav-logo{width:42px;height:42px;border-radius:10px;background:var(--naranja);display:flex;align-items:center;justify-content:center;font-family:'Outfit',sans-serif;font-weight:800;font-size:18px;color:#fff;box-shadow:0 4px 14px rgba(240,90,40,.5);}
+.nav-brand-text .name{font-family:'Outfit',sans-serif;font-weight:800;font-size:18px;color:#fff;}
+.nav-brand-text .sub{font-size:10px;color:rgba(255,255,255,.45);letter-spacing:2px;text-transform:uppercase;}
+.nav-right{display:flex;align-items:center;gap:6px;}
+.nav-username{font-size:13px;color:rgba(255,255,255,.55);margin-right:4px;}
+.nbtn{background:transparent;border:1.5px solid rgba(255,255,255,.2);color:rgba(255,255,255,.85);padding:7px 16px;border-radius:var(--r-sm);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:var(--trans);}
+.nbtn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.5);}
+.nbtn.accent{background:var(--naranja);border-color:var(--naranja);color:#fff;font-weight:500;}
+.nbtn.accent:hover{background:var(--naranja-dark);}
+.nbtn.admin-btn{background:rgba(240,90,40,.15);border-color:var(--naranja);color:var(--naranja);font-weight:600;}
+.nbtn.admin-btn:hover{background:var(--naranja);color:#fff;}
+
+/* TOASTS */
+.toast-wrap{position:fixed;top:78px;right:20px;z-index:999;display:flex;flex-direction:column;gap:10px;pointer-events:none;}
+.toast{background:var(--negro);color:#fff;padding:14px 18px;border-radius:12px;border-left:4px solid var(--naranja);box-shadow:var(--shadow-lg);font-size:14px;max-width:320px;pointer-events:all;cursor:pointer;animation:tIn .3s ease;}
+.toast strong{font-family:'Outfit',sans-serif;display:block;font-size:15px;margin-bottom:2px;}
+@keyframes tIn{from{transform:translateX(120%);opacity:0;}to{transform:translateX(0);opacity:1;}}
+@keyframes tOut{to{transform:translateX(120%);opacity:0;}}
+
+/* PÁGINAS */
+.page{display:none;}.page.active{display:block;}
+
+/* HERO */
+.hero{background:var(--negro);padding:4rem 2.5rem;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 50% 100% at 100% 50%,rgba(240,90,40,.25) 0%,transparent 70%),radial-gradient(ellipse 30% 60% at 0% 100%,rgba(240,90,40,.1) 0%,transparent 60%);}
+.hero::after{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='30' cy='30' r='1' fill='%23ffffff' fill-opacity='0.04'/%3E%3C/svg%3E");}
+.hero-inner{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:3rem;flex-wrap:wrap;max-width:1200px;margin:0 auto;}
+.hero-text{flex:1;min-width:280px;}
+.hero-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(240,90,40,.2);border:1px solid rgba(240,90,40,.5);color:#FFB89A;padding:5px 16px;border-radius:30px;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:600;margin-bottom:18px;}
+.hero h1{font-size:clamp(2rem,4.5vw,3.4rem);font-weight:800;color:#fff;line-height:1.1;margin-bottom:14px;}
+.hero h1 em{font-style:normal;color:var(--naranja);}
+.hero p{color:rgba(255,255,255,.6);font-size:1rem;line-height:1.7;max-width:480px;margin-bottom:1.8rem;}
+.hero-stats{display:flex;gap:2rem;flex-wrap:wrap;}
+.hstat .n{font-family:'Outfit',sans-serif;font-size:2.2rem;font-weight:800;color:var(--naranja);line-height:1;}
+.hstat .l{font-size:11px;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.8px;margin-top:3px;}
+
+/* CALENDARIO */
+.cal-wrap{position:relative;z-index:1;background:rgba(255,255,255,.06);border:1px solid rgba(240,90,40,.3);border-radius:16px;padding:20px;min-width:265px;max-width:290px;backdrop-filter:blur(12px);}
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.cal-mes{font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;color:#fff;text-transform:capitalize;}
+.cal-nav{background:rgba(240,90,40,.2);border:1px solid rgba(240,90,40,.4);color:var(--naranja);width:28px;height:28px;border-radius:6px;cursor:pointer;font-size:15px;transition:var(--trans);display:flex;align-items:center;justify-content:center;}
+.cal-nav:hover{background:var(--naranja);color:#fff;}
+.cal-semana{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:4px;}
+.cal-sl{font-size:10px;color:rgba(255,255,255,.35);text-align:center;font-weight:600;padding:2px 0;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
+.cdia{font-size:12px;color:rgba(255,255,255,.65);text-align:center;padding:5px 3px;border-radius:6px;cursor:default;transition:var(--trans);}
+.cdia.vacio{visibility:hidden;}
+.cdia.hoy{background:var(--naranja);color:#fff;font-weight:700;}
+.cdia.con-ev{background:rgba(240,90,40,.2);color:#FFB89A;font-weight:600;cursor:pointer;border:1px solid rgba(240,90,40,.3);}
+.cdia.con-ev:hover{background:var(--naranja);color:#fff;}
+.cal-footer{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:8px;}
+.cal-dot{width:8px;height:8px;border-radius:50%;background:var(--naranja);flex-shrink:0;}
+.cal-legend{font-size:11px;color:rgba(255,255,255,.4);}
+
+/* FILTROS */
+.filtros-bar{background:#fff;border-bottom:1px solid var(--gris-200);padding:.9rem 2.5rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap;position:sticky;top:68px;z-index:100;box-shadow:var(--shadow-sm);}
+.filtros-label{font-size:11px;font-weight:700;color:var(--gris-400);text-transform:uppercase;letter-spacing:1px;margin-right:4px;}
+.fbtn{padding:6px 16px;border-radius:30px;border:1.5px solid var(--gris-200);background:none;font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:var(--trans);color:var(--gris-400);font-weight:500;}
+.fbtn:hover{border-color:var(--naranja);color:var(--naranja);}
+.fbtn.on{background:var(--naranja);color:#fff;border-color:var(--naranja);}
+
+/* GRID */
+.main-section{padding:2.5rem;max-width:1200px;margin:0 auto;}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;}
+.section-head h2{font-size:1.3rem;font-weight:700;color:var(--negro);}
+.section-head span{font-size:13px;color:var(--gris-400);}
+.eventos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.4rem;}
+
+/* CARD */
+.card{background:#fff;border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow-sm);transition:var(--trans);cursor:pointer;border:1px solid rgba(240,90,40,.06);}
+.card:hover{transform:translateY(-5px);box-shadow:var(--shadow-md);}
+.card-img{width:100%;height:195px;overflow:hidden;position:relative;background:linear-gradient(135deg,var(--naranja-dark),var(--naranja-light));}
+.card-img img{width:100%;height:100%;object-fit:cover;transition:transform .4s;}
+.card:hover .card-img img{transform:scale(1.07);}
+.card-img-placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:3.5rem;}
+.card-date-badge{position:absolute;top:12px;left:12px;background:rgba(26,26,26,.85);backdrop-filter:blur(6px);color:#fff;padding:5px 10px;border-radius:7px;font-family:'Outfit',sans-serif;font-size:11px;font-weight:700;border:1px solid rgba(255,255,255,.1);}
+.cat-badge{position:absolute;bottom:12px;right:12px;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+.cat-academico{background:#FFF3ED;color:#C43E10;}
+.cat-cultural{background:#FFF0F8;color:#9D174D;}
+.cat-deportivo{background:#EDFFF5;color:#065F46;}
+.cat-institucional{background:#F0EDFF;color:#5B21B6;}
+.cat-otro{background:#FFF8ED;color:#92400E;}
+.card-body{padding:14px 16px 16px;}
+.card-title{font-size:1rem;font-weight:700;color:var(--negro);margin-bottom:9px;line-height:1.3;}
+.card-meta{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;}
+.cmeta{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--gris-400);}
+.cmeta svg{color:var(--naranja);flex-shrink:0;}
+.card-footer{display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid var(--gris-100);}
+.card-ins{font-size:12px;color:var(--gris-400);}
+.btn-ver{padding:7px 16px;background:var(--naranja);color:#fff;border:none;border-radius:var(--r-sm);font-size:12px;font-weight:600;cursor:pointer;transition:var(--trans);font-family:'DM Sans',sans-serif;}
+.btn-ver:hover{background:var(--naranja-dark);}
+
+/* ESTADOS */
+.state-box{text-align:center;padding:5rem 2rem;color:var(--gris-400);}
+.spinner{width:38px;height:38px;border:3px solid var(--gris-200);border-top-color:var(--naranja);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 1rem;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* DETALLE */
+.detalle-wrap{max-width:800px;margin:0 auto;padding:2.5rem 2rem;}
+.btn-back{display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border:1.5px solid var(--gris-200);border-radius:var(--r-sm);background:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--gris-400);transition:var(--trans);margin-bottom:1.5rem;}
+.btn-back:hover{border-color:var(--naranja);color:var(--naranja);}
+.det-card{background:#fff;border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow-md);}
+.det-img{width:100%;height:320px;overflow:hidden;background:linear-gradient(135deg,var(--naranja-dark),var(--naranja-light));display:flex;align-items:center;justify-content:center;font-size:5rem;}
+.det-img img{width:100%;height:100%;object-fit:cover;}
+.det-body{padding:2rem 2.5rem;}
+.det-title{font-size:1.9rem;font-weight:800;color:var(--negro);margin:10px 0 1.2rem;line-height:1.15;}
+.det-metas{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1.5rem;}
+.dmet{display:flex;align-items:flex-start;gap:12px;padding:12px;background:var(--gris-50);border-radius:10px;border:1px solid var(--gris-100);}
+.dmet-icon{width:36px;height:36px;border-radius:8px;background:var(--naranja);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.dmet-label{font-size:10px;color:var(--gris-400);text-transform:uppercase;letter-spacing:.5px;}
+.dmet-val{font-size:13px;font-weight:600;color:var(--negro);margin-top:2px;}
+.det-desc{font-size:15px;line-height:1.8;color:#4a5568;margin-bottom:2rem;}
+.btn-inscribir{width:100%;padding:14px;background:var(--naranja);color:#fff;border:none;border-radius:12px;font-family:'Outfit',sans-serif;font-weight:700;font-size:1rem;cursor:pointer;transition:var(--trans);}
+.btn-inscribir:hover{background:var(--naranja-dark);transform:translateY(-2px);}
+.btn-inscribir.inscrito{background:var(--negro);}
+
+/* AUTH */
+.auth-screen{min-height:calc(100vh - 68px);display:flex;align-items:center;justify-content:center;padding:2rem;background:linear-gradient(135deg,var(--negro) 0%,var(--negro-mid) 60%,#3a2010 100%);}
+.auth-card{background:#fff;border-radius:20px;padding:2.5rem;width:100%;max-width:420px;box-shadow:var(--shadow-lg);}
+.auth-top{text-align:center;margin-bottom:2rem;}
+.auth-icon{width:64px;height:64px;background:var(--naranja);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;box-shadow:0 8px 24px rgba(240,90,40,.4);}
+.auth-icon span{font-family:'Outfit',sans-serif;font-weight:800;font-size:24px;color:#fff;}
+.auth-top h2{font-size:1.4rem;font-weight:800;color:var(--negro);}
+.auth-top p{color:var(--gris-400);font-size:14px;margin-top:4px;}
+.fgrp{margin-bottom:14px;}
+.flbl{display:block;font-size:13px;font-weight:500;color:var(--gris-700);margin-bottom:5px;}
+.finp{width:100%;padding:11px 14px;border:1.5px solid var(--gris-200);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;transition:var(--trans);outline:none;}
+.finp:focus{border-color:var(--naranja);box-shadow:0 0 0 3px rgba(240,90,40,.1);}
+.fsel{width:100%;padding:11px 14px;border:1.5px solid var(--gris-200);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;outline:none;background:#fff;}
+.btn-submit{width:100%;padding:13px;background:var(--naranja);color:#fff;border:none;border-radius:10px;font-family:'Outfit',sans-serif;font-weight:700;font-size:1rem;cursor:pointer;transition:var(--trans);margin-top:6px;}
+.btn-submit:hover{background:var(--naranja-dark);}
+.auth-switch{text-align:center;margin-top:14px;font-size:14px;color:var(--gris-400);}
+.auth-switch a{color:var(--naranja);cursor:pointer;font-weight:500;}
+.err-msg{color:#c0392b;font-size:13px;padding:9px 14px;background:#fff5f5;border-radius:8px;border:1px solid #fca5a5;margin-bottom:10px;}
+
+/* ADMIN */
+.admin-wrap{max-width:960px;margin:0 auto;padding:2.5rem 2rem;}
+.admin-hd{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:2rem;gap:1rem;flex-wrap:wrap;}
+.admin-hd h2{font-size:1.5rem;font-weight:800;color:var(--negro);}
+.admin-hd p{font-size:14px;color:var(--gris-400);margin-top:3px;}
+.btn-new{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;background:var(--naranja);color:#fff;border:none;border-radius:10px;font-family:'Outfit',sans-serif;font-weight:700;font-size:14px;cursor:pointer;transition:var(--trans);}
+.btn-new:hover{background:var(--naranja-dark);}
+.admin-table-wrap{background:#fff;border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow-sm);border:1px solid var(--gris-100);}
+.atable{width:100%;border-collapse:collapse;}
+.atable th{background:var(--negro);color:#fff;padding:13px 16px;text-align:left;font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;}
+.atable th:first-child{border-left:3px solid var(--naranja);}
+.atable td{padding:12px 16px;border-bottom:1px solid var(--gris-100);font-size:14px;vertical-align:middle;}
+.atable tr:last-child td{border-bottom:none;}
+.atable tr:hover td{background:var(--gris-50);}
+.btn-ed{padding:5px 12px;background:var(--naranja);color:#fff;border:none;border-radius:6px;font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:var(--trans);}
+.btn-ed:hover{background:var(--naranja-dark);}
+.btn-dl{padding:5px 12px;background:var(--negro);color:#fff;border:none;border-radius:6px;font-size:12px;cursor:pointer;margin-left:5px;font-family:'DM Sans',sans-serif;transition:var(--trans);}
+.btn-dl:hover{background:#333;}
+
+/* MODAL */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:300;align-items:center;justify-content:center;padding:1rem;}
+.modal-bg.open{display:flex;}
+.modal{background:#fff;border-radius:20px;padding:2rem;width:100%;max-width:540px;max-height:92vh;overflow-y:auto;box-shadow:var(--shadow-lg);}
+.modal-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.4rem;padding-bottom:1rem;border-bottom:2px solid var(--naranja);}
+.modal-hd h3{font-size:1.2rem;font-weight:800;color:var(--negro);}
+.modal-close{background:none;border:none;font-size:1.5rem;cursor:pointer;color:var(--gris-400);width:32px;height:32px;border-radius:6px;transition:var(--trans);}
+.modal-close:hover{background:var(--gris-100);}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.ftarea{width:100%;padding:11px 14px;border:1.5px solid var(--gris-200);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;resize:vertical;outline:none;transition:var(--trans);}
+.ftarea:focus{border-color:var(--naranja);box-shadow:0 0 0 3px rgba(240,90,40,.1);}
+
+@media(max-width:640px){
+  .det-metas,.frow{grid-template-columns:1fr;}
+  .hero h1{font-size:1.9rem;}
+  .eventos-grid{grid-template-columns:1fr;}
+  .navbar{padding:0 1rem;}
+  .hero-inner{flex-direction:column;}
+  .cal-wrap{max-width:100%;min-width:unset;width:100%;}
+  .main-section{padding:1.5rem 1rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-brand" onclick="ir('home')">
+    <div class="nav-logo">U</div>
+    <div class="nav-brand-text">
+      <div class="name">UNINPAHU Events</div>
+      <div class="sub">Institución Universitaria</div>
+    </div>
+  </div>
+  <div class="nav-right">
+    <span class="nav-username" id="nav-uname"></span>
+    <button class="nbtn" onclick="ir('home')">Inicio</button>
+    <button class="nbtn admin-btn" id="btn-admin" style="display:none" onclick="ir('admin')">⚙ Admin</button>
+    <button class="nbtn accent" id="btn-login" onclick="ir('login')">Ingresar</button>
+    <button class="nbtn" id="btn-logout" style="display:none" onclick="logout()">Salir</button>
+  </div>
+</nav>
+
+<!-- TOASTS -->
+<div class="toast-wrap" id="toasts"></div>
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-inner">
+      <div class="hero-text">
+        <div class="hero-pill">🎓 Institución Universitaria UNINPAHU — Bogotá</div>
+        <h1>Agenda de<br/><em>Eventos</em> 2026</h1>
+        <p>Descubre todos los eventos académicos, culturales y deportivos de tu universidad. Inscríbete y recibe notificaciones en tiempo real.</p>
+        <div class="hero-stats">
+          <div class="hstat"><div class="n" id="s-total">0</div><div class="l">Eventos</div></div>
+          <div class="hstat"><div class="n" id="s-proximos">0</div><div class="l">Próximos</div></div>
+          <div class="hstat"><div class="n" id="s-cat">5</div><div class="l">Categorías</div></div>
+        </div>
+      </div>
+      <!-- CALENDARIO -->
+      <div class="cal-wrap">
+        <div class="cal-header">
+          <button class="cal-nav" onclick="calNav(-1)">‹</button>
+          <span class="cal-mes" id="cal-label"></span>
+          <button class="cal-nav" onclick="calNav(1)">›</button>
+        </div>
+        <div class="cal-semana">
+          <div class="cal-sl">Do</div><div class="cal-sl">Lu</div><div class="cal-sl">Ma</div>
+          <div class="cal-sl">Mi</div><div class="cal-sl">Ju</div><div class="cal-sl">Vi</div><div class="cal-sl">Sa</div>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+        <div class="cal-footer">
+          <div class="cal-dot"></div>
+          <span class="cal-legend">Días con eventos programados</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="filtros-bar">
+    <span class="filtros-label">Filtrar</span>
+    <button class="fbtn on" onclick="filtrar(this,'')">Todos</button>
+    <button class="fbtn" onclick="filtrar(this,'academico')">📚 Académico</button>
+    <button class="fbtn" onclick="filtrar(this,'cultural')">🎭 Cultural</button>
+    <button class="fbtn" onclick="filtrar(this,'deportivo')">⚽ Deportivo</button>
+    <button class="fbtn" onclick="filtrar(this,'institucional')">🏛 Institucional</button>
+    <button class="fbtn" onclick="filtrar(this,'otro')">✦ Otro</button>
+  </div>
+
+  <div class="main-section">
+    <div class="section-head">
+      <h2>Próximos eventos</h2>
+      <span id="contador-label"></span>
+    </div>
+    <div id="grid" class="eventos-grid">
+      <div class="state-box"><div class="spinner"></div><p>Cargando eventos...</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- DETALLE -->
+<div class="page" id="page-detalle">
+  <div class="detalle-wrap">
+    <button class="btn-back" onclick="ir('home')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+      Volver a eventos
+    </button>
+    <div id="det-content"></div>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div class="page" id="page-login">
+  <div class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-top">
+        <div class="auth-icon"><span>U</span></div>
+        <h2>Bienvenido</h2>
+        <p>Ingresa con tu cuenta UNINPAHU</p>
+      </div>
+      <div id="login-err" class="err-msg" style="display:none"></div>
+      <div class="fgrp"><label class="flbl">Correo electrónico</label>
+        <input class="finp" type="email" id="l-email" placeholder="correo@uninpahu.edu.co"/></div>
+      <div class="fgrp"><label class="flbl">Contraseña</label>
+        <input class="finp" type="password" id="l-pw" placeholder="••••••••" onkeyup="if(event.key==='Enter')doLogin()"/></div>
+      <button class="btn-submit" onclick="doLogin()">Ingresar</button>
+      <div class="auth-switch">¿No tienes cuenta? <a onclick="ir('register')">Regístrate</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- REGISTER -->
+<div class="page" id="page-register">
+  <div class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-top">
+        <div class="auth-icon"><span>U</span></div>
+        <h2>Crear cuenta</h2>
+        <p>Únete a la comunidad UNINPAHU</p>
+      </div>
+      <div id="reg-err" class="err-msg" style="display:none"></div>
+      <div class="fgrp"><label class="flbl">Nombre completo</label>
+        <input class="finp" type="text" id="r-nom" placeholder="Tu nombre completo"/></div>
+      <div class="fgrp"><label class="flbl">Correo electrónico</label>
+        <input class="finp" type="email" id="r-email" placeholder="correo@uninpahu.edu.co"/></div>
+      <div class="fgrp"><label class="flbl">Código estudiantil</label>
+        <input class="finp" type="text" id="r-cod" placeholder="20260001"/></div>
+      <div class="fgrp"><label class="flbl">Contraseña</label>
+        <input class="finp" type="password" id="r-pw" placeholder="Mínimo 6 caracteres"/></div>
+      <button class="btn-submit" onclick="doRegister()">Crear cuenta</button>
+      <div class="auth-switch">¿Ya tienes cuenta? <a onclick="ir('login')">Inicia sesión</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div class="page" id="page-admin">
+  <div class="admin-wrap">
+    <div class="admin-hd">
+      <div>
+        <h2>Panel de Administración</h2>
+        <p>Gestiona los eventos de UNINPAHU</p>
+      </div>
+      <button class="btn-new" onclick="abrirModal()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+        Nuevo evento
+      </button>
+    </div>
+    <div class="admin-table-wrap">
+      <table class="atable">
+        <thead><tr><th>Evento</th><th>Fecha</th><th>Categoría</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody id="atbody"><tr><td colspan="5" style="text-align:center;color:var(--gris-400)">Cargando...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modal-bg">
+  <div class="modal">
+    <div class="modal-hd">
+      <h3 id="modal-ttl">Crear evento</h3>
+      <button class="modal-close" onclick="cerrarModal()">×</button>
+    </div>
+    <div id="modal-err" class="err-msg" style="display:none"></div>
+    <div class="fgrp"><label class="flbl">Título *</label>
+      <input class="finp" type="text" id="ev-tit" placeholder="Nombre del evento"/></div>
+    <div class="fgrp"><label class="flbl">Descripción *</label>
+      <textarea class="ftarea" id="ev-desc" rows="3" placeholder="Describe el evento..."></textarea></div>
+    <div class="frow">
+      <div class="fgrp"><label class="flbl">Fecha *</label>
+        <input class="finp" type="date" id="ev-fecha"/></div>
+      <div class="fgrp"><label class="flbl">Hora</label>
+        <input class="finp" type="time" id="ev-hora"/></div>
+    </div>
+    <div class="fgrp"><label class="flbl">Lugar *</label>
+      <input class="finp" type="text" id="ev-lugar" placeholder="Ej: Auditorio Principal UNINPAHU"/></div>
+    <div class="fgrp"><label class="flbl">URL de imagen</label>
+      <input class="finp" type="url" id="ev-img" placeholder="https://..."/></div>
+    <div class="frow">
+      <div class="fgrp"><label class="flbl">Categoría</label>
+        <select class="fsel" id="ev-cat">
+          <option value="academico">Académico</option>
+          <option value="cultural">Cultural</option>
+          <option value="deportivo">Deportivo</option>
+          <option value="institucional">Institucional</option>
+          <option value="otro">Otro</option>
+        </select></div>
+      <div class="fgrp"><label class="flbl">Estado</label>
+        <select class="fsel" id="ev-est">
+          <option value="activo">Activo</option>
+          <option value="cancelado">Cancelado</option>
+          <option value="finalizado">Finalizado</option>
+        </select></div>
+    </div>
+    <button class="btn-submit" onclick="guardar()" id="btn-guardar">Crear evento</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/socket.io-client@4.6.1/dist/socket.io.min.js"></script>
+<script>
+const API='http://localhost:3000/api';
+let socket=null,editId=null,catActual='';
+let calAno=new Date().getFullYear(),calMes=new Date().getMonth();
+let eventosCache=[];
+
+// SESSION
+const getToken=()=>localStorage.getItem('u_token');
+const getUser=()=>{const u=localStorage.getItem('u_user');return u?JSON.parse(u):null;};
+function setSession(t,u){localStorage.setItem('u_token',t);localStorage.setItem('u_user',JSON.stringify(u));updateNav();conectarSocket();}
+function logout(){localStorage.removeItem('u_token');localStorage.removeItem('u_user');updateNav();ir('home');toast('Sesión cerrada','Hasta pronto 👋');}
+function updateNav(){
+  const u=getUser();
+  document.getElementById('nav-uname').textContent=u?`Hola, ${u.nombre.split(' ')[0]}`:'';
+  document.getElementById('btn-login').style.display=u?'none':'';
+  document.getElementById('btn-logout').style.display=u?'':'none';
+  document.getElementById('btn-admin').style.display=u?.rol==='admin'?'':'none';
+}
+
+// NAV
+function ir(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  window.scrollTo(0,0);
+  if(p==='home')cargarEventos();
+  if(p==='admin'){const u=getUser();if(!u||u.rol!=='admin'){ir('login');return;}cargarAdmin();}
+}
+
+// TOAST
+function toast(titulo,msg){
+  const c=document.getElementById('toasts');
+  const t=document.createElement('div');t.className='toast';
+  t.innerHTML=`<strong>${titulo}</strong>${msg}`;
+  t.onclick=()=>{t.style.animation='tOut .3s forwards';setTimeout(()=>t.remove(),300);};
+  c.appendChild(t);
+  setTimeout(()=>{t.style.animation='tOut .3s forwards';setTimeout(()=>t.remove(),300);},5000);
+}
+
+// SOCKET
+function conectarSocket(){
+  if(socket)return;
+  try{
+    socket=io('http://localhost:3000');
+    socket.on('nuevo-evento',d=>{toast('📢 Nuevo evento',d.mensaje||d.evento?.titulo);cargarEventos();});
+    socket.on('evento-actualizado',()=>cargarEventos());
+    socket.on('evento-eliminado',()=>cargarEventos());
+  }catch(e){}
+}
+
+// HELPERS
+function fmtFecha(f){const d=new Date(f+'T00:00:00');return d.toLocaleDateString('es-CO',{weekday:'short',day:'numeric',month:'short',year:'numeric'});}
+function fmtCorta(f){const d=new Date(f+'T00:00:00');return d.toLocaleDateString('es-CO',{day:'numeric',month:'short'}).toUpperCase();}
+const emos={academico:'📚',cultural:'🎭',deportivo:'⚽',institucional:'🏛',otro:'✦'};
+
+// CALENDARIO
+const MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+function calNav(d){calMes+=d;if(calMes>11){calMes=0;calAno++;}if(calMes<0){calMes=11;calAno--;}renderCal();}
+function renderCal(){
+  document.getElementById('cal-label').textContent=`${MESES[calMes]} ${calAno}`;
+  const grid=document.getElementById('cal-grid');
+  const primerDia=new Date(calAno,calMes,1).getDay();
+  const diasMes=new Date(calAno,calMes+1,0).getDate();
+  const hoy=new Date();
+  // Fechas con eventos
+  const fechasEv=new Set(eventosCache.map(e=>{
+    const d=new Date(e.fecha+'T00:00:00');
+    return d.getFullYear()===calAno&&d.getMonth()===calMes?d.getDate():null;
+  }).filter(Boolean));
+  let html='';
+  for(let i=0;i<primerDia;i++)html+=`<div class="cdia vacio"></div>`;
+  for(let d=1;d<=diasMes;d++){
+    const esHoy=hoy.getDate()===d&&hoy.getMonth()===calMes&&hoy.getFullYear()===calAno;
+    const tieneEv=fechasEv.has(d);
+    let cls='cdia';
+    if(esHoy)cls+=' hoy';
+    else if(tieneEv)cls+=' con-ev';
+    const onclick=tieneEv?`onclick="filtrarPorFecha('${calAno}-${String(calMes+1).padStart(2,'0')}-${String(d).padStart(2,'0')}')"` :'';
+    html+=`<div class="${cls}" ${onclick}>${d}</div>`;
+  }
+  grid.innerHTML=html;
+}
+function filtrarPorFecha(fecha){
+  toast('📅 Fecha seleccionada',`Eventos del ${fmtFecha(fecha)}`);
+  document.querySelector('.main-section').scrollIntoView({behavior:'smooth'});
+}
+
+// CARDS
+function mkCard(e){
+  const img=e.imagen?`<img src="${e.imagen}" alt="${e.titulo}" onerror="this.parentElement.innerHTML='<div class=card-img-placeholder>${emos[e.categoria]||'🎓'}</div>'"/>`:`<div class="card-img-placeholder">${emos[e.categoria]||'🎓'}</div>`;
+  return `<div class="card" onclick="verDet(${e.id})">
+    <div class="card-img">${img}<div class="card-date-badge">${fmtCorta(e.fecha)}</div><span class="cat-badge cat-${e.categoria}">${e.categoria}</span></div>
+    <div class="card-body">
+      <h3 class="card-title">${e.titulo}</h3>
+      <div class="card-meta">
+        <div class="cmeta"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>${e.hora||''} · ${fmtFecha(e.fecha)}</div>
+        <div class="cmeta"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${e.lugar}</div>
+      </div>
+      <div class="card-footer">
+        <div class="card-ins">👥 ${e.total_inscritos||0} inscritos</div>
+        <button class="btn-ver">Ver más →</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+// CARGAR EVENTOS
+async function cargarEventos(cat=catActual){
+  const g=document.getElementById('grid');
+  g.innerHTML='<div class="state-box"><div class="spinner"></div><p>Cargando eventos...</p></div>';
+  try{
+    const url=cat?`${API}/eventos?categoria=${cat}`:`${API}/eventos`;
+    const r=await fetch(url);const d=await r.json();
+    const ev=d.eventos||[];
+    eventosCache=ev;
+    document.getElementById('s-total').textContent=ev.length;
+    document.getElementById('s-proximos').textContent=ev.filter(e=>new Date(e.fecha)>=new Date()).length;
+    document.getElementById('contador-label').textContent=`${ev.length} evento${ev.length!==1?'s':''} encontrado${ev.length!==1?'s':''}`;
+    renderCal();
+    if(!ev.length){g.innerHTML='<div class="state-box"><p style="font-size:2rem">📭</p><p>No hay eventos en esta categoría</p></div>';return;}
+    g.innerHTML=ev.map(mkCard).join('');
+  }catch{
+    g.innerHTML='<div class="state-box"><p style="font-size:2rem">⚠️</p><p>No se pudo conectar al servidor.<br/><small>Asegúrate que el backend corre en localhost:3000</small></p></div>';
+  }
+}
+
+function filtrar(btn,cat){
+  document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');catActual=cat;cargarEventos(cat);
+}
+
+// DETALLE
+async function verDet(id){
+  ir('detalle');
+  const c=document.getElementById('det-content');
+  c.innerHTML='<div class="state-box"><div class="spinner"></div></div>';
+  try{
+    const r=await fetch(`${API}/eventos/${id}`);const e=await r.json();
+    const u=getUser();
+    const imgContent=e.imagen?`<img src="${e.imagen}" alt="${e.titulo}" onerror="this.parentElement.innerHTML='${emos[e.categoria]||'🎓'}'"/>`:(emos[e.categoria]||'🎓');
+    c.innerHTML=`<div class="det-card">
+      <div class="det-img">${imgContent}</div>
+      <div class="det-body">
+        <span class="cat-badge cat-${e.categoria}" style="position:static;margin-bottom:10px;display:inline-block">${e.categoria}</span>
+        <h1 class="det-title">${e.titulo}</h1>
+        <div class="det-metas">
+          <div class="dmet"><div class="dmet-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div><div class="dmet-label">Fecha</div><div class="dmet-val">${fmtFecha(e.fecha)}</div></div></div>
+          <div class="dmet"><div class="dmet-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div><div class="dmet-label">Hora</div><div class="dmet-val">${e.hora||'Por confirmar'}</div></div></div>
+          <div class="dmet"><div class="dmet-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div><div><div class="dmet-label">Lugar</div><div class="dmet-val">${e.lugar}</div></div></div>
+          <div class="dmet"><div class="dmet-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div><div class="dmet-label">Inscritos</div><div class="dmet-val">${e.total_inscritos||0} estudiantes</div></div></div>
+        </div>
+        <p class="det-desc">${e.descripcion}</p>
+        ${u?`<button class="btn-inscribir" id="btn-ins" onclick="inscribirse(${e.id},this)">📋 Inscribirme a este evento</button>`:`<button class="btn-inscribir" onclick="ir('login')">🔐 Inicia sesión para inscribirte</button>`}
+      </div>
+    </div>`;
+  }catch{c.innerHTML='<div class="state-box"><p>⚠️ Error cargando el evento</p></div>';}
+}
+
+async function inscribirse(id,btn){
+  const token=getToken();if(!token){ir('login');return;}
+  try{
+    const r=await fetch(`${API}/eventos/${id}/inscribir`,{method:'POST',headers:{'Authorization':`Bearer ${token}`}});
+    const d=await r.json();
+    btn.textContent=d.inscrito?'✓ Inscrito — clic para cancelar':'📋 Inscribirme a este evento';
+    btn.className=`btn-inscribir${d.inscrito?' inscrito':''}`;
+    toast(d.inscrito?'✅ ¡Listo!':'Cancelado',d.mensaje);
+  }catch{toast('Error','No se pudo procesar');}
+}
+
+// AUTH
+async function doLogin(){
+  const email=document.getElementById('l-email').value,pw=document.getElementById('l-pw').value;
+  const err=document.getElementById('login-err');err.style.display='none';
+  if(!email||!pw){err.textContent='Completa todos los campos';err.style.display='block';return;}
+  try{
+    const r=await fetch(`${API}/auth/login`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:pw})});
+    const d=await r.json();
+    if(!r.ok){err.textContent=d.mensaje||'Error al ingresar';err.style.display='block';return;}
+    setSession(d.token,d.usuario);toast('¡Bienvenido!',`Hola ${d.usuario.nombre.split(' ')[0]} 👋`);ir('home');
+  }catch{err.textContent='No se pudo conectar al servidor';err.style.display='block';}
+}
+
+async function doRegister(){
+  const nom=document.getElementById('r-nom').value,email=document.getElementById('r-email').value;
+  const pw=document.getElementById('r-pw').value,cod=document.getElementById('r-cod').value;
+  const err=document.getElementById('reg-err');err.style.display='none';
+  if(!nom||!email||!pw){err.textContent='Completa los campos obligatorios';err.style.display='block';return;}
+  try{
+    const r=await fetch(`${API}/auth/register`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nombre:nom,email,password:pw,codigoEstudiantil:cod})});
+    const d=await r.json();
+    if(!r.ok){err.textContent=d.mensaje||'Error al registrarse';err.style.display='block';return;}
+    setSession(d.token,d.usuario);toast('¡Cuenta creada!',`Bienvenido ${d.usuario.nombre.split(' ')[0]} 🎓`);ir('home');
+  }catch{err.textContent='No se pudo conectar al servidor';err.style.display='block';}
+}
+
+// ADMIN
+async function cargarAdmin(){
+  const tb=document.getElementById('atbody');
+  try{
+    const r=await fetch(`${API}/eventos?estado=activo`);const d=await r.json();
+    const ev=d.eventos||[];
+    if(!ev.length){tb.innerHTML='<tr><td colspan="5" style="text-align:center;color:var(--gris-400)">No hay eventos. ¡Crea el primero!</td></tr>';return;}
+    tb.innerHTML=ev.map(e=>`<tr>
+      <td><strong>${e.titulo}</strong></td>
+      <td>${fmtCorta(e.fecha)}</td>
+      <td><span class="cat-badge cat-${e.categoria}" style="position:static">${e.categoria}</span></td>
+      <td>${e.estado}</td>
+      <td><button class="btn-ed" onclick="editarEv(${e.id})">Editar</button><button class="btn-dl" onclick="eliminar(${e.id},'${e.titulo.replace(/'/g,"\\'")}')">Eliminar</button></td>
+    </tr>`).join('');
+  }catch{tb.innerHTML='<tr><td colspan="5" style="text-align:center">Error cargando</td></tr>';}
+}
+
+function abrirModal(id){
+  editId=id||null;
+  document.getElementById('modal-ttl').textContent=id?'Editar evento':'Crear evento';
+  document.getElementById('btn-guardar').textContent=id?'Guardar cambios':'Crear evento';
+  if(!id)['ev-tit','ev-desc','ev-fecha','ev-hora','ev-lugar','ev-img'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('modal-err').style.display='none';
+  document.getElementById('modal-bg').classList.add('open');
+}
+function cerrarModal(){document.getElementById('modal-bg').classList.remove('open');editId=null;}
+
+async function editarEv(id){
+  try{
+    const r=await fetch(`${API}/eventos/${id}`);const e=await r.json();
+    document.getElementById('ev-tit').value=e.titulo;
+    document.getElementById('ev-desc').value=e.descripcion;
+    document.getElementById('ev-fecha').value=e.fecha?.substring(0,10)||'';
+    document.getElementById('ev-hora').value=e.hora||'';
+    document.getElementById('ev-lugar').value=e.lugar;
+    document.getElementById('ev-img').value=e.imagen||'';
+    document.getElementById('ev-cat').value=e.categoria;
+    document.getElementById('ev-est').value=e.estado;
+    abrirModal(id);
+  }catch{toast('Error','No se pudo cargar el evento');}
+}
+
+async function guardar(){
+  const token=getToken();
+  const err=document.getElementById('modal-err');err.style.display='none';
+  const body={titulo:document.getElementById('ev-tit').value,descripcion:document.getElementById('ev-desc').value,fecha:document.getElementById('ev-fecha').value,hora:document.getElementById('ev-hora').value,lugar:document.getElementById('ev-lugar').value,imagen:document.getElementById('ev-img').value,categoria:document.getElementById('ev-cat').value,estado:document.getElementById('ev-est').value};
+  if(!body.titulo||!body.descripcion||!body.fecha||!body.lugar){err.textContent='Completa los campos obligatorios (*)';err.style.display='block';return;}
+  try{
+    const url=editId?`${API}/eventos/${editId}`:`${API}/eventos`;
+    const r=await fetch(url,{method:editId?'PUT':'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},body:JSON.stringify(body)});
+    const d=await r.json();
+    if(!r.ok){err.textContent=d.mensaje||'Error al guardar';err.style.display='block';return;}
+    cerrarModal();toast('✅ Éxito',editId?'Evento actualizado':'¡Evento creado! 🔔');cargarAdmin();
+  }catch{err.textContent='Error de conexión';err.style.display='block';}
+}
+
+async function eliminar(id,titulo){
+  if(!confirm(`¿Eliminar "${titulo}"?`))return;
+  const token=getToken();
+  try{
+    await fetch(`${API}/eventos/${id}`,{method:'DELETE',headers:{'Authorization':`Bearer ${token}`}});
+    toast('Eliminado',`"${titulo}" eliminado`);cargarAdmin();
+  }catch{toast('Error','No se pudo eliminar');}
+}
+
+// INIT
+updateNav();renderCal();cargarEventos();conectarSocket();
+</script>
+</body>
+</html>
